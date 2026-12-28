@@ -1,4 +1,6 @@
 # AURA — Full-Stack MERN E-Commerce Platform
+## Live Demo
+[Visit AURA Ecommerce Store](https://aura-frontend-a2ws.onrender.com)
 
 A complete, secure, production-ready e-commerce web application built for the **Kyptronix LLP Machine Test Assignment**.
 
