@@ -1,6 +1,10 @@
 import express from 'express';
 import multer from 'multer';
-import { uploadProductImage } from '../controllers/uploadController.js';
+import {
+  uploadProductImage,
+  uploadMultipleImages,
+  uploadProfileAvatar,
+} from '../controllers/uploadController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { authorizeAdmin } from '../middleware/adminMiddleware.js';
 import { AppError } from '../utils/apiResponse.js';
@@ -27,5 +31,7 @@ const upload = multer({
 });
 
 router.post('/', protect, authorizeAdmin, upload.single('image'), uploadProductImage);
+router.post('/multiple', protect, authorizeAdmin, upload.array('images', 5), uploadMultipleImages);
+router.post('/profile', protect, upload.single('image'), uploadProfileAvatar);
 
 export default router;

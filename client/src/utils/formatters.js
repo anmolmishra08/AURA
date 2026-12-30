@@ -1,3 +1,22 @@
+export const FALLBACK_IMAGE = 'https://placehold.co/600x600/E9DFD1/183D35?text=AURA';
+
+export const resolveImageUrl = (url) => {
+  if (!url) return FALLBACK_IMAGE;
+  const backendOrigin = (
+    import.meta.env.VITE_BACKEND_URL ||
+    import.meta.env.VITE_API_URL ||
+    (import.meta.env.PROD ? 'https://aura-03wu.onrender.com' : 'http://localhost:5000')
+  ).replace(/\/api\/?$/, '');
+
+  if (url.startsWith('/uploads/')) {
+    return `${backendOrigin}${url}`;
+  }
+  if (import.meta.env.PROD && url.startsWith('http://localhost:5000/uploads/')) {
+    return url.replace('http://localhost:5000', backendOrigin);
+  }
+  return url;
+};
+
 export const formatINR = (amount) => {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',

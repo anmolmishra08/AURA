@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Minus, Plus, ShoppingBag, CheckCircle2, Zap } from 'lucide-react';
 import { productService } from '../services/productService';
 import { useCart } from '../context/CartContext';
-import { formatINR } from '../utils/formatters';
+import { formatINR, resolveImageUrl, FALLBACK_IMAGE } from '../utils/formatters';
 import ProductCard from '../components/products/ProductCard';
 
 export default function ProductDetails() {
@@ -84,11 +84,11 @@ export default function ProductDetails() {
       <div className="mt-8 grid grid-cols-1 gap-12 lg:grid-cols-2">
         <div className="aspect-square overflow-hidden rounded-xl border border-zinc-200 bg-[#F7F7F7]">
           <img
-            src={product.image}
+            src={resolveImageUrl(product.image)}
             alt={product.name}
             onError={(e) => {
               e.currentTarget.onerror = null;
-              e.currentTarget.src = 'https://placehold.co/800x800/E9DFD1/183D35?text=AURA';
+              e.currentTarget.src = FALLBACK_IMAGE;
             }}
             className="h-full w-full object-cover"
           />

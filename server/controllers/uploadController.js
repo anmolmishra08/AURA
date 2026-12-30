@@ -1,7 +1,11 @@
 import fs from 'fs';
 import path from 'path';
-import { configureCloudinary, isCloudinaryConfigured } from '../config/cloudinary.js';
+import User from '../models/User.js';
+import { isCloudinaryConfigured } from '../config/cloudinary.js';
+import { uploadBufferToCloudinary, deleteFromCloudinary } from '../utils/mediaService.js';
 import { AppError, sendSuccess } from '../utils/apiResponse.js';
+
+const ALLOWED_FOLDERS = ['products', 'banners', 'profiles', 'reviews'];
 
 export const uploadProductImage = async (req, res, next) => {
   try {
@@ -9,26 +13,11 @@ export const uploadProductImage = async (req, res, next) => {
       return next(new AppError('Please provide an image file to upload', 400));
     }
 
-    if (isCloudinaryConfigured()) {
-      const cloudinary = configureCloudinary();
-      const result = await new Promise((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(
-          {
-            folder: 'kyptronix-ecommerce/products',
-            resource_type: 'image',
-          },
-          (error, uploadResult) => {
-            if (error) return reject(error);
-            resolve(uploadResult);
-          }
-        );
-        stream.end(req.file.buffer);
-      });
+    const folder = ALLOWED_FOLDERS.includes(req.query.folder) ? req.query.folder : 'products';
 
-      return sendSuccess(res, 201, 'Image uploaded to Cloudinary successfully', {
-        imageUrl: result.secure_url,
-        publicId: result.public_id,
-      });
+    if (isCloudinaryConfigured()) {
+      const result = await uploadBufferToCloudinary(req.file.buffer, folder);
+      return sendSuccess(res, 201, 'Image uploaded to Cloudinary successfully', result);
     }
 
     // Local development fallback when Cloudinary credentials are not configured
@@ -46,6 +35,51 @@ export const uploadProductImage = async (req, res, next) => {
     const baseUrl = `${req.protocol}://${req.get('host')}`;
     return sendSuccess(res, 201, 'Image uploaded locally (Cloudinary not configured)', {
       imageUrl: `${baseUrl}/uploads/${filename}`,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const uploadMultipleImages = async (req, res, next) => {
+  try {
+    if (!req.files || req.files.length === 0) {
+      return next(new AppError('Please provide at least one image file', 400));
+    }
+
+    const folder = ALLOWED_FOLDERS.includes(req.query.folder) ? req.query.folder : 'products';
+    const results = await Promise.all(
+      req.files.map((file) => uploadBufferToCloudinary(file.buffer, folder))
+    );
+
+    return sendSuccess(res, 201, 'Images uploaded to Cloudinary successfully', {
+      images: results.map((r) => ({ url: r.imageUrl, publicId: r.publicId })),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const uploadProfileAvatar = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return next(new AppError('Please provide an avatar image', 400));
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) return next(new AppError('User not found', 404));
+
+    if (user.avatar?.publicId) {
+      await deleteFromCloudinary(user.avatar.publicId).catch(() => {});
+    }
+
+    const result = await uploadBufferToCloudinary(req.file.buffer, 'profiles');
+    user.avatar = { url: result.imageUrl, publicId: result.publicId };
+    await user.save();
+
+    return sendSuccess(res, 200, 'Profile picture updated', {
+      avatar: user.avatar,
+      user: user.toJSON(),
     });
   } catch (error) {
     next(error);

@@ -25,6 +25,12 @@ const productSchema = new mongoose.Schema(
       required: [true, 'Product image is required'],
       trim: true,
     },
+    images: [
+      {
+        url: { type: String, trim: true },
+        publicId: { type: String, trim: true },
+      },
+    ],
     category: {
       type: String,
       required: [true, 'Product category is required'],

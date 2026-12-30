@@ -59,6 +59,10 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    avatar: {
+      url: { type: String, trim: true },
+      publicId: { type: String, trim: true },
+    },
     shippingAddress: shippingAddressSchema,
     addresses: [addressBookSchema],
     wishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],

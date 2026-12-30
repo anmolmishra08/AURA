@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ShoppingBag } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useCart } from '../../context/CartContext';
-import { formatINR } from '../../utils/formatters';
+import { formatINR, resolveImageUrl, FALLBACK_IMAGE } from '../../utils/formatters';
 
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
@@ -17,11 +17,11 @@ export default function ProductCard({ product }) {
     >
       <Link to={`/products/${product._id}`} className="relative aspect-square overflow-hidden bg-[#E9DFD1]/50">
         <img
-          src={product.image}
+          src={resolveImageUrl(product.image)}
           alt={product.name}
           onError={(e) => {
             e.currentTarget.onerror = null;
-            e.currentTarget.src = 'https://placehold.co/600x600/E9DFD1/183D35?text=AURA';
+            e.currentTarget.src = FALLBACK_IMAGE;
           }}
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           loading="lazy"
